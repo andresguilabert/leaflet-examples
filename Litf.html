@@ -205,9 +205,35 @@
 
     // >>> HTML_INFO_SECTION_START
       
-      
 const info_html = function(feature) {
-return'<div class="tooltip-content">' + '<div class="symb-fields">' + '<div class="info-row">' + '<span><b>Color</b></span>' + '<span>' + formatValue(feature.properties.COLOR) + '</span>' + '</div>' + '</div>' + '<hr>' + '<div class="info-row">' + '<span><b>Descripcion litologica</b></span>' + '<span>' + formatValue(feature.properties.DLO) + '</span>' + '</div>' + '<div class="info-row">' + '<span><b>Trama</b></span>' + '<span>' + formatValue(feature.properties.TRAMA_C) + '</span>' + '</div>' + '<div class="info-row">' + '<span><b>Era</b></span>' + '<span>' + formatValue(feature.properties.ERA) + '</span>' + '</div>' + '<div class="info-row">' + '<span><b>Sistema</b></span>' + '<span>' + formatValue(feature.properties.SISTEMA) + '</span>' + '</div>' + '</div>';
+
+    const symbColor = feature.properties.fill_color || feature.properties.outline_color;
+
+    return '<div class="tooltip-content">' +
+        '<div class="symb-fields" style="background-color: ' + symbColor + '40;">' +
+            '<div class="info-row">' +
+                '<span><b>Color</b></span>' +
+                '<span>' + formatValue(feature.properties.COLOR) + '</span>' +
+            '</div>' +
+        '</div>' +
+        '<hr>' +
+        '<div class="info-row">' +
+            '<span><b>Descripcion litologica</b></span>' +
+            '<span>' + formatValue(feature.properties.DLO) + '</span>' +
+        '</div>' +
+        '<div class="info-row">' +
+            '<span><b>Trama</b></span>' +
+            '<span>' + formatValue(feature.properties.TRAMA_C) + '</span>' +
+        '</div>' +
+        '<div class="info-row">' +
+            '<span><b>Era</b></span>' +
+            '<span>' + formatValue(feature.properties.ERA) + '</span>' +
+        '</div>' +
+        '<div class="info-row">' +
+            '<span><b>Sistema</b></span>' +
+            '<span>' + formatValue(feature.properties.SISTEMA) + '</span>' +
+        '</div>' +
+    '</div>';
 };
 
   
