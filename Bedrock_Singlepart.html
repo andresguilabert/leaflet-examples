@@ -353,14 +353,30 @@ return'<div class="tooltip-content">' + '<div class="symb-fields" style="backgro
     // >>> ZOOM_SECTION_START
 
     
-    const maxBounds = [[50.41545402935032, -3.9212245330497306],[50.623131074707985, -3.2679640866806543]];
-    const initialBounds = [[50.467458969085165, -3.689211752837567],[50.57129747157188, -3.4999768668928177]];
+const maxBounds = [[50.41545402935032, -3.9212245330497306],
+                   [50.623131074707985, -3.2679640866806543]];
 
-    map.setMaxBounds(maxBounds);
-    map.fitBounds(maxBounds);
-    const minZoom = map.getZoom();
-    map.setMinZoom(minZoom);
-    map.fitBounds(initialBounds);
+const initialBounds = [[50.467458969085165, -3.689211752837567],
+                       [50.57129747157188, -3.4999768668928177]];
+
+// Restrict geographical panning
+map.setMaxBounds(maxBounds);
+
+// Calculate minimum zoom using latitude extent only
+const mapHeight = map.getSize().y;
+
+const north = L.latLng(maxBounds[1][0], 0);
+const south = L.latLng(maxBounds[0][0], 0);
+
+const northY = map.options.crs.latLngToPoint(north, 0).y;
+const southY = map.options.crs.latLngToPoint(south, 0).y;
+
+const minZoom = Math.log2(mapHeight / Math.abs(southY - northY));
+
+map.setMinZoom(minZoom);
+
+// Set initial map view
+map.fitBounds(initialBounds);
 
 
     // <<< ZOOM_SECTION_END
