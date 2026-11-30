@@ -255,19 +255,22 @@ return'<div class="tooltip-content">' + '<div class="symb-fields" style="backgro
 };
     
     
-            function onEachFeature(info_html) {
-                return function(feature, layer) {
+function onEachFeature(info_html) {
+        return function(feature, layer) {
 
-                    if (typeof info_html !== 'function') return;
+            if (typeof info_html !== 'function') return;
 
-                    layer.bindPopup(info_html(feature), {
-                        maxWidth: 800,
-                        minWidth: 400,
-                        closeButton: true
-                    });
+            const popupWidth = Math.min(800, map.getSize().x - 40);
 
-                };
-            }
+            layer.bindPopup(info_html(feature), {
+                maxWidth: popupWidth,
+                minWidth: Math.min(300, popupWidth),
+                closeButton: true,
+                autoPan: true
+            });
+
+        };
+    }
              
 
 
