@@ -88,8 +88,7 @@
         .map-title {
             position: absolute;
             bottom: 25px;
-            left: 50%;
-            transform: translateX(-50%);
+            left: 15px;
             z-index: 1000;
             background: rgba(255, 255, 255, 0.9);
             padding: 10px 15px;
@@ -160,7 +159,7 @@
     
 <body>
 
-<div class="map-title">Mapa de datso estadisticos de la Comunidad</div>
+<div class="map-title">Mapa de datos estadisticos de la Comunidad Valenciana</div>
 
 <div id="map"></div>
 
@@ -505,7 +504,7 @@ const mapPreview = L.esri.tiledMapLayer({
 var satelliteVisible = false;
 
 var satelliteControl = L.control({
-    position: 'bottomleft'
+    position: 'bottomright'
 });
 
 satelliteControl.onAdd = function(map) {
@@ -702,12 +701,13 @@ toggleControl.onAdd = function(map) {
     var container = L.DomUtil.create('div', 'leaflet-control-layers-custom');
 
     // Panel styling
+    
+    
     container.style.padding = '8px 10px';
     container.style.backgroundColor = '#fff';
     container.style.color = '#333';
     container.style.borderRadius = '4px';
     container.style.boxShadow = '0 1px 5px rgba(0,0,0,0.4)';
-    container.style.minWidth = '120px';
 
     // Font
     container.style.fontFamily = "'Inter', sans-serif";
@@ -826,51 +826,11 @@ toggleControl.addTo(map);
 
 
 // -------------------------
-// 0.4 EXPORT DATA
-// -------------------------
-
-async function exportData(format) {
-
-    const zip = new JSZip();
-
-    dataLayers.forEach(function(item, index) {
-
-        const geojson = item.layer.toGeoJSON();
-
-        const content = format === "geojson"
-            ? JSON.stringify(geojson, null, 2)
-            : tokml(geojson);
-
-        const filename = HTML_NAMES[index].replace(/[^a-z0-9_-]/gi, '_');
-
-        zip.file(
-            `${String(index + 1).padStart(2, '0')}_${filename}.${format}`,
-            content
-        );
-    });
-
-    const blob = await zip.generateAsync({ type: 'blob' });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `map_data_${format}.zip`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-
-// -------------------------
 // EXPORT CONTROL
 // -------------------------
 
 var exportControl = L.control({
-    position: 'bottomright'
+    position: 'topright'
 });
 
 exportControl.onAdd = function(map) {
@@ -881,8 +841,18 @@ exportControl.onAdd = function(map) {
         'export-control'
     );
 
+    // Match Layers panel width
+    var layersContainer = map.getContainer().querySelector(
+        '.leaflet-control-layers-custom'
+    );
+
+    if (layersContainer) {
+        container.style.width =
+            layersContainer.getBoundingClientRect().width + 'px';
+    }
+
     container.style.position = 'relative';
-    container.style.display = 'inline-block';
+    container.style.boxSizing = 'border-box';
     container.style.padding = '8px 10px';
     container.style.backgroundColor = '#fff';
     container.style.color = '#333';
@@ -900,10 +870,28 @@ exportControl.onAdd = function(map) {
         container
     );
 
-    button.textContent = 'Export data';
+    button.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="17"
+             height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>Download</span>
+    `;
 
-    button.style.display = 'block';
-    button.style.width = 'auto';
+    button.style.display = 'flex';
+    button.style.alignItems = 'center';
+    button.style.justifyContent = 'center';
+    button.style.gap = '8px';
+    button.style.width = '100%';
     button.style.margin = '0';
     button.style.padding = '0';
     button.style.border = 'none';
@@ -914,7 +902,7 @@ exportControl.onAdd = function(map) {
     button.style.fontSize = 'inherit';
     button.style.lineHeight = 'inherit';
     button.style.fontWeight = '400';
-    button.style.textAlign = 'left';
+    button.style.textAlign = 'center';
     button.style.whiteSpace = 'nowrap';
     button.style.cursor = 'pointer';
 
@@ -927,28 +915,23 @@ exportControl.onAdd = function(map) {
 
     menu.style.display = 'none';
     menu.style.position = 'absolute';
-    menu.style.bottom = '100%';
-    menu.style.right = '0';
-    menu.style.marginBottom = '6px';
+    menu.style.top = '100%';
+    menu.style.left = '0';
+    menu.style.width = '100%';
+    menu.style.marginTop = '6px';
     menu.style.padding = '8px 10px';
+    menu.style.boxSizing = 'border-box';
     menu.style.backgroundColor = '#fff';
     menu.style.color = '#333';
     menu.style.borderRadius = '4px';
     menu.style.boxShadow = '0 1px 5px rgba(0,0,0,0.4)';
-    menu.style.minWidth = '100%';
-    menu.style.boxSizing = 'border-box';
 
     // Export options
     ['GeoJSON', 'KML'].forEach(function(format) {
 
-        var option = L.DomUtil.create(
-            'button',
-            '',
-            menu
-        );
+        var option = L.DomUtil.create('button', '', menu);
 
         option.textContent = format;
-
         option.style.display = 'block';
         option.style.width = '100%';
         option.style.margin = '0';
@@ -961,12 +944,11 @@ exportControl.onAdd = function(map) {
         option.style.fontSize = 'inherit';
         option.style.lineHeight = 'inherit';
         option.style.fontWeight = '400';
-        option.style.textAlign = 'left';
+        option.style.textAlign = 'center';
         option.style.cursor = 'pointer';
         option.style.whiteSpace = 'nowrap';
 
         L.DomEvent.on(option, 'click', async function(e) {
-
             L.DomEvent.stopPropagation(e);
 
             await exportData(
@@ -981,7 +963,6 @@ exportControl.onAdd = function(map) {
 
     // Menu toggle
     L.DomEvent.on(button, 'click', function(e) {
-
         L.DomEvent.stopPropagation(e);
 
         menu.style.display =
