@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title></title>
+  <title>Demografía de la Comunidad Valenciana - Municipios</title>
 
   <!-- Leaflet 1.9.4 -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -159,7 +159,7 @@
     
 <body>
 
-
+<div class="map-title">Demografía de la Comunidad Valenciana - Municipios</div>
 
 <div id="map"></div>
 
@@ -282,7 +282,7 @@ return'<div class="tooltip-content">' + '<div class="symb-fields" style="backgro
 
 	const info_html2 = function(feature) {
 const symbColor = feature.properties.fill_color;
-return'<div class="tooltip-content">' + '<div class="symb-fields" style="background-color: ' + symbColor + '40;">' + '<div class="info-row">' + '<span><b>Residentes habituales (%)</b></span>' + '<span>' + formatValue(feature.properties.porc_mismaubicasiempre) + '</span>' + '</div>' + '</div>' + '<hr>' + '<div class="info-row">' + '<span><b>Municipio</b></span>' + '<span>' + formatValue(feature.properties.nmun) + '</span>' + '</div>' + '</div>';
+return'<div class="tooltip-content">' + '<div class="symb-fields" style="background-color: ' + symbColor + '40;">' + '<div class="info-row">' + '<span><b>Residentes de toda la vida (%)</b></span>' + '<span>' + formatValue(feature.properties.porc_mismaubicasiempre) + '</span>' + '</div>' + '</div>' + '<hr>' + '<div class="info-row">' + '<span><b>Municipio</b></span>' + '<span>' + formatValue(feature.properties.nmun) + '</span>' + '</div>' + '</div>';
 };
     
     
@@ -729,7 +729,7 @@ satelliteControl.addTo(map);
 // -------------------------
 
 const SELECTION_MODE = 'exclusive'; // 'multiple' or 'exclusive'
-const HTML_NAMES = ["Población", "Población ocupada", "Residentes habituales"];
+const HTML_NAMES = ["Población", "Población ocupada", "Residentes de toda la vida"];
 
 var toggleControl = L.control({ position: 'topright' });
 
