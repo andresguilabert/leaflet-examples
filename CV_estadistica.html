@@ -138,19 +138,11 @@
                 transform-origin: top right;
             }
 
-
-            .export-control {
-                transform: scale(0.75);
-                transform-origin: bottom right;
-            }
-
                 
             .satellite-thumbnail-control {
                 transform: scale(0.75);
                 transform-origin: bottom right;
             }
-
-
 }
   
     </style>
@@ -862,200 +854,6 @@ toggleControl.addTo(map);
 
 
 
-    // -------------------------
-    // EXPORT CONTROL
-    // -------------------------
-
-
-async function exportData(format) {
-
-    const zip = new JSZip();
-
-    dataLayers.forEach(function(item, index) {
-
-        const geojson = item.layer.toGeoJSON();
-
-        const content = format === "geojson"
-            ? JSON.stringify(geojson, null, 2)
-            : tokml(geojson);
-
-        const filename = item.name.replace(/[^a-z0-9_-]/gi, '_');
-
-        zip.file(
-            `${String(index + 1).padStart(2, '0')}_${filename}.${format}`,
-            content
-        );
-    });
-
-    const blob = await zip.generateAsync({ type: 'blob' });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `map_data_${format}.zip`;
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-const ENABLE_DOWNLOAD = true;
-if (ENABLE_DOWNLOAD) {
-
-
-    var exportControl = L.control({
-        position: 'topright'
-    });
-
-    exportControl.onAdd = function(map) {
-
-        // Control container
-        var container = L.DomUtil.create(
-            'div',
-            'export-control'
-        );
-
-        // Match Layers panel width
-        var layersContainer = map.getContainer().querySelector(
-            '.leaflet-control-layers-custom'
-        );
-
-        if (layersContainer) {
-            container.style.width =
-                layersContainer.getBoundingClientRect().width + 'px';
-        }
-
-        container.style.position = 'relative';
-        container.style.boxSizing = 'border-box';
-        container.style.padding = '8px 10px';
-        container.style.backgroundColor = '#fff';
-        container.style.color = '#333';
-        container.style.borderRadius = '4px';
-        container.style.boxShadow = '0 1px 5px rgba(0,0,0,0.4)';
-        container.style.fontFamily = "'Inter', sans-serif";
-        container.style.fontSize = '16px';
-        container.style.lineHeight = '1.40';
-        container.style.fontWeight = '400';
-
-        // Main button
-        var button = L.DomUtil.create(
-            'button',
-            '',
-            container
-        );
-
-        button.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg"
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="7 10 12 15 17 10"/>
-                <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
-            <span>Download</span>
-        `;
-
-        button.style.display = 'flex';
-        button.style.alignItems = 'center';
-        button.style.justifyContent = 'center';
-        button.style.gap = '8px';
-        button.style.width = '100%';
-        button.style.margin = '0';
-        button.style.padding = '0';
-        button.style.border = 'none';
-        button.style.background = 'none';
-        button.style.boxShadow = 'none';
-        button.style.color = '#333';
-        button.style.fontFamily = 'inherit';
-        button.style.fontSize = 'inherit';
-        button.style.lineHeight = 'inherit';
-        button.style.fontWeight = '400';
-        button.style.textAlign = 'center';
-        button.style.whiteSpace = 'nowrap';
-        button.style.cursor = 'pointer';
-
-        // Export menu
-        var menu = L.DomUtil.create(
-            'div',
-            '',
-            container
-        );
-
-        menu.style.display = 'none';
-        menu.style.position = 'absolute';
-        menu.style.top = '100%';
-        menu.style.left = '0';
-        menu.style.width = '100%';
-        menu.style.marginTop = '6px';
-        menu.style.padding = '8px 10px';
-        menu.style.boxSizing = 'border-box';
-        menu.style.backgroundColor = '#fff';
-        menu.style.color = '#333';
-        menu.style.borderRadius = '4px';
-        menu.style.boxShadow = '0 1px 5px rgba(0,0,0,0.4)';
-
-        // Export options
-        ['GeoJSON', 'KML'].forEach(function(format) {
-
-            var option = L.DomUtil.create('button', '', menu);
-
-            option.textContent = format;
-            option.style.display = 'block';
-            option.style.width = '100%';
-            option.style.margin = '0';
-            option.style.padding = '3px 0';
-            option.style.border = 'none';
-            option.style.background = 'none';
-            option.style.boxShadow = 'none';
-            option.style.color = '#333';
-            option.style.fontFamily = 'inherit';
-            option.style.fontSize = 'inherit';
-            option.style.lineHeight = 'inherit';
-            option.style.fontWeight = '400';
-            option.style.textAlign = 'center';
-            option.style.cursor = 'pointer';
-            option.style.whiteSpace = 'nowrap';
-
-            L.DomEvent.on(option, 'click', async function(e) {
-                L.DomEvent.stopPropagation(e);
-
-                await exportData(
-                    format.toLowerCase() === 'geojson'
-                        ? 'geojson'
-                        : 'kml'
-                );
-
-                menu.style.display = 'none';
-            });
-        });
-
-        // Menu toggle
-        L.DomEvent.on(button, 'click', function(e) {
-            L.DomEvent.stopPropagation(e);
-
-            menu.style.display =
-                menu.style.display === 'none' ? 'block' : 'none';
-        });
-
-        L.DomEvent.disableClickPropagation(container);
-        L.DomEvent.disableScrollPropagation(container);
-
-        return container;
-    };
-
-    exportControl.addTo(map);
-    }
-
-
 // -------------------------
 // INFORMATION CONTROL
 // -------------------------
@@ -1157,6 +955,179 @@ informationControl.onAdd = function(map) {
 
 informationControl.addTo(map);
 
+
+
+
+// -------------------------
+// EXPORT CONTROL
+// -------------------------
+
+async function exportData(format) {
+
+    const zip = new JSZip();
+
+    dataLayers.forEach(function(item, index) {
+
+        const geojson = item.layer.toGeoJSON();
+
+        const content = format === "geojson"
+            ? JSON.stringify(geojson, null, 2)
+            : tokml(geojson);
+
+        const filename = item.name.replace(/[^a-z0-9_-]/gi, '_');
+
+        zip.file(
+            `${String(index + 1).padStart(2, '0')}_${filename}.${format}`,
+            content
+        );
+    });
+
+    const blob = await zip.generateAsync({ type: 'blob' });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `map_data_${format}.zip`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+const ENABLE_DOWNLOAD = true;
+
+
+if (ENABLE_DOWNLOAD) {
+
+    var exportControl = L.control({
+        position: 'topleft'
+    });
+
+    exportControl.onAdd = function(map) {
+
+        // Control container
+        var container = L.DomUtil.create(
+            'div',
+            'export-control leaflet-bar'
+        );
+
+        container.style.position = 'relative';
+
+        // Export button
+        var button = L.DomUtil.create(
+            'a',
+            '',
+            container
+        );
+
+        button.href = '#';
+        button.title = 'Download data';
+        button.setAttribute('role', 'button');
+        button.setAttribute('aria-label', 'Download data');
+
+        button.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+        `;
+
+        // Button styling
+        button.style.display = 'flex';
+        button.style.alignItems = 'center';
+        button.style.justifyContent = 'center';
+        button.style.width = '30px';
+        button.style.height = '30px';
+        button.style.color = '#333';
+
+        // Export menu
+        var menu = L.DomUtil.create(
+            'div',
+            '',
+            container
+        );
+
+        menu.style.display = 'none';
+        menu.style.position = 'absolute';
+        menu.style.top = '0';
+        menu.style.left = '40px';
+        menu.style.width = '100px';
+        menu.style.backgroundColor = '#fff';
+        menu.style.borderRadius = '4px';
+        menu.style.boxShadow = '0 1px 5px rgba(0,0,0,0.4)';
+        menu.style.overflow = 'hidden';
+        menu.style.zIndex = '1000';
+
+        // Export options
+        ['GeoJSON', 'KML'].forEach(function(format) {
+
+            var option = L.DomUtil.create(
+                'button',
+                '',
+                menu
+            );
+
+            option.type = 'button';
+            option.textContent = format;
+
+            option.style.display = 'block';
+            option.style.width = '100px';
+            option.style.height = '30px';
+            option.style.padding = '5px 10px';
+            option.style.backgroundColor = '#fff';
+            option.style.color = '#333';
+            option.style.border = 'none';
+            option.style.fontFamily = "'Inter', sans-serif";
+            option.style.fontSize = '13px';
+            option.style.fontWeight = '400';
+            option.style.textAlign = 'center';
+            option.style.cursor = 'pointer';
+
+            L.DomEvent.on(option, 'click', async function(e) {
+
+                L.DomEvent.stopPropagation(e);
+
+                await exportData(
+                    format.toLowerCase() === 'geojson'
+                        ? 'geojson'
+                        : 'kml'
+                );
+
+                menu.style.display = 'none';
+            });
+        });
+
+        // Button toggle
+        L.DomEvent.on(button, 'click', function(e) {
+
+            L.DomEvent.preventDefault(e);
+            L.DomEvent.stopPropagation(e);
+
+            menu.style.display =
+                menu.style.display === 'none' ? 'block' : 'none';
+        });
+
+        L.DomEvent.disableClickPropagation(container);
+        L.DomEvent.disableScrollPropagation(container);
+
+        return container;
+    };
+
+    exportControl.addTo(map);
+}
 
   </script>
 
