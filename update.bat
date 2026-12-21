@@ -1,3 +1,3 @@
 @echo off
-python update.py
+py update.py
 pause
